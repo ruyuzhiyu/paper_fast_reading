@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{Paper Short Name} 双语阅读</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: {bg};
+    --bg2: {bg2};
+    --paper: {paper};
+    --en-col: {en-col};
+    --zh-col: {zh-col};
+    --accent: {accent};
+    --accent2: #b5451b;
+    --border: {border};
+    --tag-bg: {accent}18;
+    --tag-border: {accent}55;
+    --highlight: {highlight};
+    --note-bg: #e8f5e9;
+    --note-border: #43a047;
+    --warn-bg: #fff3e0;
+    --warn-border: #fb8c00;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Lora', 'Noto Serif SC', serif;
+    color: var(--en-col);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, {gradient});
+    color: #fff;
+    padding: 28px 40px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  }
+
+  .header-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  .badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: {badge-text};
+  }
+
+  .header h1 { font-size: 15px; font-weight: 600; color: #fff; line-height: 1.4; flex: 1; }
+  .header-meta { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+  .nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    padding: 11px 16px;
+    font-size: 13px;
+    color: #555;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: 'Noto Serif SC', serif;
+  }
+  .nav-item:hover { color: var(--accent); }
+  .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+  .main { max-width: 1280px; margin: 0 auto; padding: 28px 40px 80px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .col-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    margin-bottom: -1px;
+  }
+  .col-label {
+    padding: 7px 24px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    color: #888;
+    text-transform: uppercase;
+  }
+  .col-label:first-child { border-right: 1px solid var(--border); }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .row:hover { background: rgba({accent-rgb},0.03); }
+  .row:first-child { border-top: 1px solid var(--border); }
+
+  .col-en, .col-zh {
+    padding: 16px 22px;
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+  .col-en { border-right: 1px solid var(--border); font-family: 'Lora', serif; color: var(--en-col); }
+  .col-zh { font-family: 'Noto Serif SC', serif; color: var(--zh-col); background: rgba({accent-rgb},0.018); }
+
+  .row.heading .col-en, .row.heading .col-zh { padding-top: 26px; padding-bottom: 12px; }
+  .row.heading .col-en h2 {
+    font-size: 16px; font-weight: 700; color: var(--accent);
+    border-left: 3px solid var(--accent); padding-left: 12px;
+  }
+  .row.heading .col-zh h2 {
+    font-size: 16px; font-weight: 700; color: var(--zh-col);
+    border-left: 3px solid var(--accent); padding-left: 12px;
+  }
+  .row.subheading .col-en h3, .row.subheading .col-zh h3 {
+    font-size: 13px; font-weight: 700; color: var(--accent2);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .row.subheading .col-zh h3 { text-transform: none; }
+
+  .highlight-box {
+    background: var(--highlight);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 0 4px 4px 0; margin: 6px 0; font-size: 13.5px;
+  }
+  .note-box {
+    background: var(--note-bg);
+    border-left: 3px solid var(--note-border);
+    padding: 10px 14px; border-radius: 0 4px 4px 0; margin: 6px 0; font-size: 13.5px;
+    line-height: 1.8;
+  }
+  .warn-box {
+    background: var(--warn-bg);
+    border-left: 3px solid var(--warn-border);
+    padding: 10px 14px; border-radius: 0 4px 4px 0; margin: 6px 0; font-size: 13.5px;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--tag-bg); border: 1px solid var(--tag-border);
+    border-radius: 3px; padding: 1px 7px;
+    font-size: 11px; font-family: 'JetBrains Mono', monospace;
+    color: var(--accent); margin: 1px 2px;
+  }
+
+  ul.styled { padding-left: 18px; margin: 4px 0; }
+  ul.styled li { margin: 5px 0; font-size: 14px; line-height: 1.75; }
+  ul.styled li::marker { color: var(--accent); }
+  ol.styled { padding-left: 22px; margin: 6px 0; }
+  ol.styled li { margin: 6px 0; font-size: 14px; line-height: 1.75; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(0,0,0,0.06); padding: 1px 5px;
+    border-radius: 3px; font-size: 12px; color: var(--accent2);
+  }
+
+  .table-wrap { overflow-x: auto; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: var(--accent); color: #fff; padding: 7px 10px; text-align: left; font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+  td { padding: 5px 10px; border-bottom: 1px solid var(--border); font-size: 11.5px; }
+  tr:hover td { background: var(--highlight); }
+  tr:nth-child(even) td { background: rgba(0,0,0,0.015); }
+  .best { font-weight: 700; color: #1b7a3f; }
+  .good { color: #2980b9; }
+  .bad { color: #c0392b; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+  .stat-card {
+    background: var(--paper); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px; text-align: center; box-shadow: var(--shadow);
+  }
+  .stat-num { font-size: 26px; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; line-height: 1; margin-bottom: 6px; }
+  .stat-label { font-size: 11.5px; color: #666; font-family: 'Noto Serif SC', serif; }
+
+  .abstract-card {
+    background: var(--paper); border: 1px solid var(--border);
+    border-radius: 8px; padding: 22px 26px; margin-bottom: 24px;
+    box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+  }
+  .abstract-card h3 {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px; font-family: 'JetBrains Mono', monospace;
+  }
+  .abstract-card p { font-size: 14px; line-height: 1.85; }
+  .abstract-card .zh-side p { font-family: 'Noto Serif SC', serif; color: var(--zh-col); }
+
+  .contrib-list { display: flex; flex-direction: column; gap: 9px; margin: 6px 0; }
+  .contrib-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 14px; background: rgba({accent-rgb},0.05);
+    border-radius: 4px; border: 1px solid rgba({accent-rgb},0.12);
+  }
+  .contrib-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--accent); min-width: 22px; margin-top: 2px; }
+  .contrib-text { font-size: 13.5px; line-height: 1.7; }
+
+  .two-col-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+  .list-card {
+    background: rgba({accent-rgb},0.04); border: 1px solid rgba({accent-rgb},0.15);
+    border-radius: 6px; padding: 10px 14px;
+  }
+  .list-card .card-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px; font-family: 'JetBrains Mono', monospace; }
+  .list-card p { font-size: 13px; line-height: 1.7; }
+
+  .back-top {
+    position: fixed; bottom: 28px; right: 32px;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 50%; width: 40px; height: 40px; font-size: 18px;
+    cursor: pointer; box-shadow: 0 3px 12px rgba({accent-rgb},0.4);
+    transition: transform 0.2s; z-index: 99;
+  }
+  .back-top:hover { transform: translateY(-3px); }
+
+  @media (max-width: 768px) {
+    .row { grid-template-columns: 1fr; }
+    .col-en { border-right: none; border-bottom: 1px dashed var(--border); }
+    .abstract-card, .stats-row, .col-labels, .two-col-list { grid-template-columns: 1fr; }
+    .main { padding: 16px 14px 60px; }
+    .header, .nav { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="badge">{CONFERENCE} {YEAR} · {TRACK}</div>
+    <div class="badge">{TAG1}</div>
+    <div class="badge">{TAG2}</div>
+  </div>
+  <h1>{FULL PAPER TITLE}</h1>
+  <div class="header-meta">{AUTHORS} &nbsp;｜&nbsp; {AFFILIATIONS}</div>
+</div>
+
+<div class="nav" id="nav">
+  <div class="nav-item active" onclick="showSection('abstract', this)">摘要</div>
+  <div class="nav-item" onclick="showSection('intro', this)">引言与动机</div>
+  <div class="nav-item" onclick="showSection('method', this)">方法/技术方案</div>
+  <div class="nav-item" onclick="showSection('results', this)">实验与结果</div>
+  <div class="nav-item" onclick="showSection('findings', this)">关键发现</div>
+  <div class="nav-item" onclick="showSection('relevance', this)">与你的研究</div>
+</div>
+
+<div class="main">
+
+  <!-- ========== ABSTRACT TAB ========== -->
+  <div class="section active" id="sec-abstract">
+
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num">{N1}</div><div class="stat-label">{L1}</div></div>
+      <div class="stat-card"><div class="stat-num">{N2}</div><div class="stat-label">{L2}</div></div>
+      <div class="stat-card"><div class="stat-num">{N3}</div><div class="stat-label">{L3}</div></div>
+      <div class="stat-card"><div class="stat-num">{N4}</div><div class="stat-label">{L4}</div></div>
+    </div>
+
+    <div class="abstract-card">
+      <div class="en-side">
+        <h3>Abstract</h3>
+        <p>{ENGLISH ABSTRACT}</p>
+      </div>
+      <div class="zh-side">
+        <h3>摘要</h3>
+        <p>{CHINESE TRANSLATION}</p>
+      </div>
+    </div>
+
+    <!-- Add more .row elements here -->
+  </div>
+
+  <!-- ========== OTHER TABS ========== -->
+  <div class="section" id="sec-intro"><!-- Introduction content --></div>
+  <div class="section" id="sec-method"><!-- Method content --></div>
+  <div class="section" id="sec-results"><!-- Results content --></div>
+  <div class="section" id="sec-findings"><!-- Key findings content --></div>
+  <div class="section" id="sec-relevance"><!-- Personal relevance content --></div>
+
+</div>
+
+<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>

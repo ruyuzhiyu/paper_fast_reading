@@ -1,0 +1,115 @@
+/* ============================================================
+   Paper Reading Skill — 10 Color Schemes
+   Each scheme defines CSS custom properties for the bilingual
+   HTML reading note template.
+   ============================================================ */
+
+/* 1. Green — ACL / NAACL / EMNLP (NLP conferences) */
+.scheme-green {
+  --bg: #f0f4f0; --bg2: #e4ebe4; --paper: #f8faf8;
+  --en-col: #1a2a1a; --zh-col: #1a3a2a;
+  --accent: #2d7a4f; --border: #b8ccb8;
+  --highlight: #f0fff4;
+  --gradient: #1a3a1a, #2d5a2d, #2d7a4f;
+  --badge-text: #c8f0d8;
+  --accent-rgb: 45,122,79;
+}
+
+/* 2. Purple — NeurIPS / ICLR / ICML (ML conferences) */
+.scheme-purple {
+  --bg: #f5f0e8; --bg2: #ede8dc; --paper: #faf7f2;
+  --en-col: #1a1a2e; --zh-col: #2d1b4e;
+  --accent: #7c4daa; --border: #c8bfaa;
+  --highlight: #fff8e1;
+  --gradient: #1a1a2e, #2d1b4e, #7c4daa;
+  --badge-text: #e0d5ff;
+  --accent-rgb: 124,77,170;
+}
+
+/* 3. Blue — ICSE / FSE / ASE (SE conferences) */
+.scheme-blue {
+  --bg: #f0f4f8; --bg2: #e0e8f0; --paper: #f4f8fc;
+  --en-col: #0a1a2a; --zh-col: #0a1a3a;
+  --accent: #1a6fb5; --border: #b0c4d8;
+  --highlight: #f0f8ff;
+  --gradient: #0b1e3a, #1a3d6b, #1a6fb5;
+  --badge-text: #c8e0ff;
+  --accent-rgb: 26,111,181;
+}
+
+/* 4. Amber — Other / General */
+.scheme-amber {
+  --bg: #faf5f0; --bg2: #f0e8dc; --paper: #fefaf4;
+  --en-col: #2a1a0a; --zh-col: #3a1a0a;
+  --accent: #c06a2b; --border: #d0c0a8;
+  --highlight: #fff8f0;
+  --gradient: #2a1a0b, #5a3d1a, #c06a2b;
+  --badge-text: #ffe0c8;
+  --accent-rgb: 192,106,43;
+}
+
+/* 5. Teal — Fresh variation */
+.scheme-teal {
+  --bg: #f0fafa; --bg2: #e0f0f0; --paper: #f4fafa;
+  --en-col: #0a1a1a; --zh-col: #0a2a2a;
+  --accent: #0d9488; --border: #a0d0cc;
+  --highlight: #f0fffe;
+  --gradient: #0a1a1a, #0a4a4a, #0d9488;
+  --badge-text: #c8fff8;
+  --accent-rgb: 13,148,136;
+}
+
+/* 6. Rose — Distinctive look */
+.scheme-rose {
+  --bg: #faf5f5; --bg2: #f0e5e5; --paper: #fcf8f8;
+  --en-col: #2a0a0a; --zh-col: #3a0a0a;
+  --accent: #be185d; --border: #ccb0b8;
+  --highlight: #fff5f8;
+  --gradient: #2a0a1a, #5a1a3a, #be185d;
+  --badge-text: #ffd0e0;
+  --accent-rgb: 190,24,93;
+}
+
+/* 7. Indigo — Modern feel */
+.scheme-indigo {
+  --bg: #f4f4fa; --bg2: #e4e4f4; --paper: #f6f6fc;
+  --en-col: #0a0a2a; --zh-col: #0a0a3a;
+  --accent: #4f46e5; --border: #b0b0d8;
+  --highlight: #f4f4ff;
+  --gradient: #0a0a2a, #1a1a5a, #4f46e5;
+  --badge-text: #d0d0ff;
+  --accent-rgb: 79,70,229;
+}
+
+/* 8. Slate — Muted / Professional */
+.scheme-slate {
+  --bg: #f4f5f7; --bg2: #e4e6ea; --paper: #f8f9fb;
+  --en-col: #1a1e24; --zh-col: #1a1e2e;
+  --accent: #475569; --border: #b8bcc4;
+  --highlight: #f4f6f8;
+  --gradient: #1a1e2a, #2d3545, #475569;
+  --badge-text: #d0d4e0;
+  --accent-rgb: 71,85,105;
+}
+
+/* 9. Emerald — Rich green alternative */
+.scheme-emerald {
+  --bg: #f0faf5; --bg2: #e0f4ea; --paper: #f4fcf8;
+  --en-col: #0a1a10; --zh-col: #0a2a1a;
+  --accent: #059669; --border: #a0d4b8;
+  --highlight: #f0fff8;
+  --gradient: #0a1a15, #0a4030, #059669;
+  --badge-text: #c8ffe0;
+  --accent-rgb: 5,150,105;
+}
+
+/* 10. Crimson — High contrast */
+.scheme-crimson {
+  --bg: #faf5f5; --bg2: #f0e5e5; --paper: #fcf8f8;
+  --en-col: #2a0a0a; --zh-col: #3a0a0a;
+  --accent: #b91c1c; --border: #d0b0b0;
+  --highlight: #fff5f5;
+  --gradient: #2a0a0b, #5a1a1a, #b91c1c;
+  --badge-text: #ffd0d0;
+  --accent-rgb: 185,28,28;
+}

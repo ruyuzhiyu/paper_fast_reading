@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RepoExec 双语阅读</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Lora:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #f0f4f0;
+    --bg2: #e4ebe4;
+    --paper: #f8faf8;
+    --en-col: #1a2a1a;
+    --zh-col: #1a3a2a;
+    --accent: #2d7a4f;
+    --accent2: #b5451b;
+    --border: #b8ccb8;
+    --tag-bg: #2d7a4f18;
+    --tag-border: #2d7a4f55;
+    --highlight: #f0fff4;
+    --note-bg: #e8f5e9;
+    --note-border: #43a047;
+    --warn-bg: #fff3e0;
+    --warn-border: #fb8c00;
+    --shadow: 0 2px 12px rgba(0,0,0,0.07);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Lora', 'Noto Serif SC', serif;
+    color: var(--en-col);
+    min-height: 100vh;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #1a3a1a, #2d5a2d, #2d7a4f);
+    color: #fff;
+    padding: 28px 40px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.2);
+  }
+
+  .header-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+  .badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 4px;
+    padding: 3px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: #c8f0d8;
+  }
+
+  .header h1 { font-size: 15px; font-weight: 600; color: #fff; line-height: 1.4; flex: 1; }
+  .header-meta { font-size: 12px; color: rgba(255,255,255,0.6); }
+
+  .nav {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 0 40px;
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .nav::-webkit-scrollbar { display: none; }
+
+  .nav-item {
+    padding: 11px 16px;
+    font-size: 13px;
+    color: #555;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: 'Noto Serif SC', serif;
+  }
+  .nav-item:hover { color: var(--accent); }
+  .nav-item.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+
+  .main { max-width: 1280px; margin: 0 auto; padding: 28px 40px 80px; }
+
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .col-labels {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-bottom: none;
+    border-radius: 6px 6px 0 0;
+    margin-bottom: -1px;
+  }
+  .col-label {
+    padding: 7px 24px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.1em;
+    color: #888;
+    text-transform: uppercase;
+  }
+  .col-label:first-child { border-right: 1px solid var(--border); }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+  }
+  .row:hover { background: rgba(45,122,79,0.03); }
+  .row:first-child { border-top: 1px solid var(--border); }
+
+  .col-en, .col-zh {
+    padding: 16px 22px;
+    font-size: 14.5px;
+    line-height: 1.85;
+  }
+  .col-en { border-right: 1px solid var(--border); font-family: 'Lora', serif; color: var(--en-col); }
+  .col-zh { font-family: 'Noto Serif SC', serif; color: var(--zh-col); background: rgba(45,122,79,0.018); }
+
+  .row.heading .col-en, .row.heading .col-zh { padding-top: 26px; padding-bottom: 12px; }
+  .row.heading .col-en h2 {
+    font-size: 16px; font-weight: 700; color: var(--accent);
+    border-left: 3px solid var(--accent); padding-left: 12px;
+  }
+  .row.heading .col-zh h2 {
+    font-size: 16px; font-weight: 700; color: var(--zh-col);
+    border-left: 3px solid var(--accent); padding-left: 12px;
+  }
+  .row.subheading .col-en h3, .row.subheading .col-zh h3 {
+    font-size: 13px; font-weight: 700; color: var(--accent2);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .row.subheading .col-zh h3 { text-transform: none; }
+
+  .highlight-box {
+    background: var(--highlight);
+    border-left: 3px solid var(--accent);
+    padding: 10px 14px; border-radius: 0 4px 4px 0; margin: 6px 0; font-size: 13.5px;
+  }
+  .note-box {
+    background: var(--note-bg);
+    border-left: 3px solid var(--note-border);
+    padding: 10px 14px; border-radius: 0 4px 4px 0; margin: 6px 0; font-size: 13.5px;
+    line-height: 1.8;
+  }
+  .warn-box {
+    background: var(--warn-bg);
+    border-left: 3px solid var(--warn-border);
+    padding: 10px 14px; border-radius: 0 4px 4px 0; margin: 6px 0; font-size: 13.5px;
+  }
+
+  .tag {
+    display: inline-block;
+    background: var(--tag-bg); border: 1px solid var(--tag-border);
+    border-radius: 3px; padding: 1px 7px;
+    font-size: 11px; font-family: 'JetBrains Mono', monospace;
+    color: var(--accent); margin: 1px 2px;
+  }
+
+  ul.styled { padding-left: 18px; margin: 4px 0; }
+  ul.styled li { margin: 5px 0; font-size: 14px; line-height: 1.75; }
+  ul.styled li::marker { color: var(--accent); }
+  ol.styled { padding-left: 22px; margin: 6px 0; }
+  ol.styled li { margin: 6px 0; font-size: 14px; line-height: 1.75; }
+
+  code {
+    font-family: 'JetBrains Mono', monospace;
+    background: rgba(0,0,0,0.06); padding: 1px 5px;
+    border-radius: 3px; font-size: 12px; color: var(--accent2);
+  }
+
+  .table-wrap { overflow-x: auto; margin: 8px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { background: var(--accent); color: #fff; padding: 7px 10px; text-align: left; font-weight: 500; font-family: 'JetBrains Mono', monospace; }
+  td { padding: 5px 10px; border-bottom: 1px solid var(--border); font-size: 11.5px; }
+  tr:hover td { background: var(--highlight); }
+  tr:nth-child(even) td { background: rgba(0,0,0,0.015); }
+  .best { font-weight: 700; color: #1b7a3f; }
+  .good { color: #2980b9; }
+  .bad { color: #c0392b; }
+
+  .stats-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0; }
+  .stat-card {
+    background: var(--paper); border: 1px solid var(--border);
+    border-radius: 8px; padding: 16px; text-align: center; box-shadow: var(--shadow);
+  }
+  .stat-num { font-size: 26px; font-weight: 700; color: var(--accent); font-family: 'JetBrains Mono', monospace; line-height: 1; margin-bottom: 6px; }
+  .stat-label { font-size: 11.5px; color: #666; font-family: 'Noto Serif SC', serif; }
+
+  .abstract-card {
+    background: var(--paper); border: 1px solid var(--border);
+    border-radius: 8px; padding: 22px 26px; margin-bottom: 24px;
+    box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr 1fr; gap: 22px;
+  }
+  .abstract-card h3 {
+    font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 10px; font-family: 'JetBrains Mono', monospace;
+  }
+  .abstract-card p { font-size: 14px; line-height: 1.85; }
+  .abstract-card .zh-side p { font-family: 'Noto Serif SC', serif; color: var(--zh-col); }
+
+  .contrib-list { display: flex; flex-direction: column; gap: 9px; margin: 6px 0; }
+  .contrib-item {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 10px 14px; background: rgba(45,122,79,0.05);
+    border-radius: 4px; border: 1px solid rgba(45,122,79,0.12);
+  }
+  .contrib-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 700; color: var(--accent); min-width: 22px; margin-top: 2px; }
+  .contrib-text { font-size: 13.5px; line-height: 1.7; }
+
+  .two-col-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 8px 0; }
+  .list-card {
+    background: rgba(45,122,79,0.04); border: 1px solid rgba(45,122,79,0.15);
+    border-radius: 6px; padding: 10px 14px;
+  }
+  .list-card .card-title { font-size: 12px; font-weight: 700; color: var(--accent); margin-bottom: 5px; font-family: 'JetBrains Mono', monospace; }
+  .list-card p { font-size: 13px; line-height: 1.7; }
+
+  .back-top {
+    position: fixed; bottom: 28px; right: 32px;
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 50%; width: 40px; height: 40px; font-size: 18px;
+    cursor: pointer; box-shadow: 0 3px 12px rgba(45,122,79,0.4);
+    transition: transform 0.2s; z-index: 99;
+  }
+  .back-top:hover { transform: translateY(-3px); }
+
+  @media (max-width: 768px) {
+    .row { grid-template-columns: 1fr; }
+    .col-en { border-right: none; border-bottom: 1px dashed var(--border); }
+    .abstract-card, .stats-row, .col-labels, .two-col-list { grid-template-columns: 1fr; }
+    .main { padding: 16px 14px 60px; }
+    .header, .nav { padding-left: 16px; padding-right: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="badge">NAACL 2025 · Findings</div>
+    <div class="badge">Code Generation</div>
+    <div class="badge">Benchmark</div>
+    <div class="badge">cs.SE</div>
+  </div>
+  <h1>On the Impacts of Contexts on Repository-Level Code Generation</h1>
+  <div class="header-meta">Nam Le Hai, Dung Manh Nguyen, Nghi D. Q. Bui &nbsp;｜&nbsp; FPT Software AI Center, Vietnam / Hanoi University of Science and Technology</div>
+</div>
+
+<div class="nav" id="nav">
+  <div class="nav-item active" onclick="showSection('abstract', this)">摘要</div>
+  <div class="nav-item" onclick="showSection('intro', this)">引言与动机</div>
+  <div class="nav-item" onclick="showSection('paradigm', this)">评估范式</div>
+  <div class="nav-item" onclick="showSection('pipeline', this)">数据构建</div>
+  <div class="nav-item" onclick="showSection('results', this)">实验结果</div>
+  <div class="nav-item" onclick="showSection('debug', this)">调试与微调</div>
+  <div class="nav-item" onclick="showSection('findings', this)">关键发现</div>
+  <div class="nav-item" onclick="showSection('relevance', this)">与你的研究</div>
+</div>
+
+<div class="main">
+
+<!-- ==================== ABSTRACT ==================== -->
+<div class="section active" id="sec-abstract">
+
+<div class="stats-row">
+  <div class="stat-card">
+    <div class="stat-num">355</div>
+    <div class="stat-label">问题数 / Problems</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">18</div>
+    <div class="stat-label">评估模型数 / Models</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">96.25%</div>
+    <div class="stat-label">平均行覆盖率 / Avg Line Cov.</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-num">22.8%</div>
+    <div class="stat-label">跨文件依赖占比 / Cross-file</div>
+  </div>
+</div>
+
+<div class="abstract-card">
+  <div class="en-side">
+    <h3>Abstract</h3>
+    <p>CodeLLMs are widely used for code generation, yet their ability to handle <strong>repository-level dependencies</strong> remains underexplored. We introduce <strong>REPOEXEC</strong>, a benchmark evaluating repository-level code generation focusing on <strong>executability, functional correctness, and dependency utilization</strong>. Our study evaluates 18 models, revealing that retaining <strong>full dependency context</strong> yields the best performance. Pretrained LLMs excel in correctness but often <strong>reimplement dependencies</strong>, while instruction-tuned models better utilize dependencies but sometimes introduce unnecessary complexity. We propose an instruction-tuning dataset that improves dependency handling and introduce a new metric, <strong>Dependency Invocation Rate (DIR)</strong>, to measure context utilization. Multi-round debugging further enhances both correctness and dependency use.</p>
+  </div>
+  <div class="zh-side">
+    <h3>摘要</h3>
+    <p>代码大语言模型（CodeLLMs）在代码生成中被广泛应用，但处理<strong>仓库级依赖关系</strong>的能力尚未被充分探索。本文提出 <strong>REPOEXEC</strong> 基准，从<strong>可执行性、功能正确性和依赖利用率</strong>三个维度评估仓库级代码生成。我们在 18 个模型上的实验表明，保留<strong>完整依赖上下文</strong>能获得最佳性能。预训练 LLM 在功能正确性上表现优异，但常常<strong>重新实现已有依赖</strong>；指令微调模型则能更好地利用依赖，但有时会过度设计。我们提出了一种改进依赖处理的指令微调数据集，并引入新指标<strong>依赖调用率（DIR）</strong>来衡量上下文利用率。多轮调试进一步提升了正确性和依赖使用。</p>
+  </div>
+</div>
+
+<div class="col-labels"><div class="col-label">EN — Core Contributions</div><div class="col-label">ZH — 核心贡献</div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="contrib-list">
+      <div class="contrib-item"><div class="contrib-num">C1</div><div class="contrib-text">New <strong>evaluation paradigm</strong> for repo-level code generation: functional correctness + dependency utilization (maintainability, clean code)</div></div>
+      <div class="contrib-item"><div class="contrib-num">C2</div><div class="contrib-text"><strong>Dependency Invocation Rate (DIR)</strong> — measures the proportion of provided dependencies successfully invoked in generated code</div></div>
+      <div class="contrib-item"><div class="contrib-num">C3</div><div class="contrib-text"><strong>REPOEXEC benchmark</strong> with executable environment, automated high-coverage test generation, and dependency-aware evaluation</div></div>
+      <div class="contrib-item"><div class="contrib-num">C4</div><div class="contrib-text"><strong>pydepcall</strong> — open-source tool to extract dependencies for all functions in any repository</div></div>
+      <div class="contrib-item"><div class="contrib-num">C5</div><div class="contrib-text"><strong>Instruction-tuning dataset</strong> (154K functions) that improves DIR by 10%+; multi-round debugging boosts both pass@1 and DIR</div></div>
+    </div>
+  </div>
+  <div class="col-zh">
+    <div class="contrib-list">
+      <div class="contrib-item"><div class="contrib-num">C1</div><div class="contrib-text">提出仓库级代码生成的<strong>新评估范式</strong>：同时评估功能正确性和依赖利用率（可维护性与代码整洁度）</div></div>
+      <div class="contrib-item"><div class="contrib-num">C2</div><div class="contrib-text">提出<strong>依赖调用率（DIR）</strong>指标，衡量生成代码中成功调用提供依赖的比例</div></div>
+      <div class="contrib-item"><div class="contrib-num">C3</div><div class="contrib-text"><strong>REPOEXEC 基准</strong>：提供可执行环境、自动化高覆盖率测试生成和依赖感知评估</div></div>
+      <div class="contrib-item"><div class="contrib-num">C4</div><div class="contrib-text"><strong>pydepcall 工具</strong>：开源依赖提取工具，三行代码即可提取任意仓库的所有函数依赖</div></div>
+      <div class="contrib-item"><div class="contrib-num">C5</div><div class="contrib-text"><strong>指令微调数据集</strong>（154K 函数），DIR 提升超 10%；多轮调试同时提升 pass@1 和 DIR</div></div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== INTRO ==================== -->
+<div class="section" id="sec-intro">
+
+<div class="row heading"><div class="col-en"><h2>1. Problem & Motivation</h2></div><div class="col-zh"><h2>问题与动机</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <strong>Two pivotal questions</strong> in repository-level code generation:
+    <ol class="styled">
+      <li>To what extent are the retrieved contexts <strong>accurate and relevant</strong> (vs. noise)?</li>
+      <li>How effectively do LLMs <strong>process and incorporate</strong> the provided dependencies into generated code?</li>
+    </ol>
+  </div>
+  <div class="col-zh">
+    仓库级代码生成中的<strong>两个核心问题</strong>：
+    <ol class="styled">
+      <li>检索到的上下文在多大程度上是<strong>准确和相关</strong>的，而非噪声？</li>
+      <li>LLM 能否<strong>有效处理和利用</strong>提供的依赖信息来生成代码？</li>
+    </ol>
+  </div>
+</div>
+
+<div class="row heading"><div class="col-en"><h2>2. Gaps in Existing Benchmarks</h2></div><div class="col-zh"><h2>现有基准的不足</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="highlight-box">
+      Existing benchmarks (RepoBench, RepoCoder, CrossCodeEval, CoCoMIC, DevEval) have three key limitations:
+    </div>
+    <ol class="styled">
+      <li><strong>No executable environment</strong> → match-based metrics (Edit Similarity, BLEU) fail to assess functional correctness</li>
+      <li><strong>Weak control over test quality</strong> → limited scalability and robustness</li>
+      <li><strong>Overemphasis on pass@k</strong> → ignores dependency utilization, leading to technical debt & code smells</li>
+    </ol>
+  </div>
+  <div class="col-zh">
+    <div class="highlight-box">
+      现有基准（RepoBench、RepoCoder、CrossCodeEval、CoCoMIC、DevEval）存在三个关键不足：
+    </div>
+    <ol class="styled">
+      <li><strong>无可执行环境</strong>：依赖文本匹配指标（ES、BLEU），无法真正评估功能正确性</li>
+      <li><strong>测试质量控制弱</strong>：依赖仓库中已有的测试，限制了可扩展性和鲁棒性（DevEval 中 99% 函数因缺少测试被丢弃）</li>
+      <li><strong>过度强调 pass@k</strong>：忽视依赖利用率，即使通过测试也可能产生技术债务和代码坏味</li>
+    </ol>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-en">
+    <strong>Key Insight:</strong> Even if code passes tests, it may <strong>reimplement existing functions</strong> or <strong>ignore developer intent</strong> (e.g., edge case handling via specific dependency calls). This causes unnecessary technical debt, code smells, and increased review/maintenance costs.
+  </div>
+  <div class="col-zh">
+    <strong>核心洞察：</strong>即使代码通过测试，也可能<strong>重新实现了已有函数</strong>或<strong>忽略了开发者意图</strong>（例如通过特定依赖调用来处理边界情况）。这导致不必要的技术债务、代码坏味和更高的审查/维护成本。
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== EVALUATION PARADIGM ==================== -->
+<div class="section" id="sec-paradigm">
+
+<div class="row heading"><div class="col-en"><h2>3. Evaluation Paradigm</h2></div><div class="col-zh"><h2>评估范式</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <strong>Two-dimensional evaluation:</strong>
+    <div class="two-col-list">
+      <div class="list-card">
+        <div class="card-title">Functional Correctness</div>
+        <p>Measured via <code>pass@k</code> — executing generated code against test cases and comparing outputs.</p>
+      </div>
+      <div class="list-card">
+        <div class="card-title">Dependency Utilization</div>
+        <p>Measured via <strong>DIR</strong> — the ratio of invoked dependencies to provided dependencies.</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-zh">
+    <strong>两个评估维度：</strong>
+    <div class="two-col-list">
+      <div class="list-card">
+        <div class="card-title">功能正确性</div>
+        <p>通过 <code>pass@k</code> 衡量——执行生成代码，对比测试用例的实际输出与预期输出。</p>
+      </div>
+      <div class="list-card">
+        <div class="card-title">依赖利用率</div>
+        <p>通过 <strong>DIR</strong> 衡量——生成的代码中成功调用的依赖占所提供依赖的比例。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row subheading"><div class="col-en"><h3>DIR: Dependency Invocation Rate</h3></div><div class="col-zh"><h3>依赖调用率（DIR）</h3></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="highlight-box">
+      <strong>DIR = |D<sub>g</sub> ∩ D<sub>s</sub>| / |D<sub>s</sub>|</strong><br>
+      D<sub>g</sub> = identifiers in generated output; D<sub>s</sub> = provided dependency identifiers
+    </div>
+    <ul class="styled">
+      <li>Higher DIR → model <strong>understands and utilizes</strong> provided dependencies</li>
+      <li>Lower DIR → model <strong>struggles to identify</strong> appropriate dependencies, potentially generating misaligned code</li>
+      <li>DIR correlates strongly with pass@1, meaning <strong>better context utilization → more correct code</strong></li>
+    </ul>
+  </div>
+  <div class="col-zh">
+    <div class="highlight-box">
+      <strong>DIR = |D<sub>g</sub> ∩ D<sub>s</sub>| / |D<sub>s</sub>|</strong><br>
+      D<sub>g</sub> = 生成输出中的标识符集合；D<sub>s</sub> = 提供的依赖标识符集合
+    </div>
+    <ul class="styled">
+      <li>DIR 越高 → 模型越好地<strong>理解和利用</strong>了依赖</li>
+      <li>DIR 越低 → 模型<strong>难以识别</strong>合适的依赖，生成代码可能偏离开发者意图</li>
+      <li><strong>DIR 与 pass@1 强相关</strong>，说明更好的上下文利用带来更正确的代码</li>
+    </ul>
+    <div class="note-box">
+      <strong>DIR 的意义：</strong>pass@k 只看"对不对"，DIR 看"写得好不好"。两者结合才能完整评估仓库级代码生成质量——既要对，也要遵循开发者意图使用已有依赖。
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== DATA PIPELINE ==================== -->
+<div class="section" id="sec-pipeline">
+
+<div class="row heading"><div class="col-en"><h2>4. Data Collection Pipeline</h2></div><div class="col-zh"><h2>数据构建流水线</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <strong>Three-stage pipeline:</strong>
+    <ol class="styled">
+      <li><strong>Function & Dependency Extraction</strong> — tree-sitter AST parsing + static call graph analysis → extract functions with docstrings and their in-file/cross-file dependencies</li>
+      <li><strong>Test Case Generation</strong> — LLM (CodeLlama-13b) generates initial tests → syntax filter → execution filter → assertion fixer (using pickle for complex return types)</li>
+      <li><strong>Coverage Enhancement</strong> — GPT-3.5 generates additional edge/corner case tests → re-validate → 4% coverage improvement (92.46% → 96.25%)</li>
+    </ol>
+  </div>
+  <div class="col-zh">
+    <strong>三阶段流水线：</strong>
+    <ol class="styled">
+      <li><strong>函数与依赖提取</strong>：tree-sitter AST 解析 + 静态调用图分析 → 提取带 docstring 的函数及其文件内/跨文件依赖</li>
+      <li><strong>测试用例生成</strong>：LLM (CodeLlama-13b) 生成初始测试 → 语法过滤 → 执行过滤 → 断言修复器（使用 pickle 处理复杂返回类型）</li>
+      <li><strong>覆盖率增强</strong>：GPT-3.5 生成额外边界/极端用例 → 重新验证 → 覆盖率提升约 4%（92.46% → 96.25%）</li>
+    </ol>
+    <div class="warn-box">
+      <strong>关键设计：</strong>覆盖率增强阶段使 pass@1 下降了 5%+，说明弱测试会错误地让不正确的实现通过。这意味着高质量测试对评估的可靠性至关重要。
+    </div>
+  </div>
+</div>
+
+<div class="row subheading"><div class="col-en"><h3>Three Context Levels</h3></div><div class="col-zh"><h3>三种上下文级别</h3></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="two-col-list">
+      <div class="list-card">
+        <div class="card-title">Full Context</div>
+        <p>Complete function bodies, docstrings, imports, variables — all dependency info preserved (avg 363 tokens)</p>
+      </div>
+      <div class="list-card">
+        <div class="card-title">Medium Context</div>
+        <p>Function bodies removed; only signatures + docstrings + imports retained (avg 253 tokens)</p>
+      </div>
+      <div class="list-card">
+        <div class="card-title">Small Context</div>
+        <p>Only function signatures + imports — most challenging, minimal info (avg 180 tokens)</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-zh">
+    <div class="two-col-list">
+      <div class="list-card">
+        <div class="card-title">Full（完整上下文）</div>
+        <p>保留完整函数体、docstring、导入和变量声明等全部依赖信息</p>
+      </div>
+      <div class="list-card">
+        <div class="card-title">Medium（中等上下文）</div>
+        <p>移除函数体，仅保留函数签名、docstring 和 import 语句</p>
+      </div>
+      <div class="list-card">
+        <div class="card-title">Small（最小上下文）</div>
+        <p>仅保留函数签名和 import 语句，信息量最少，最具挑战性</p>
+      </div>
+    </div>
+    <div class="note-box">
+      <strong>反直觉发现：</strong>Medium 上下文效果反而比 Small 差！原因是 Medium 下依赖函数格式（空函数体+docstring）与目标函数 prompt 格式一致，模型将其误解为 few-shot 示例，生成大量空函数体（StarCoder2 高达 31.8%）。
+    </div>
+  </div>
+</div>
+
+<div class="row subheading"><div class="col-en"><h3>Comparison with Existing Pipelines</h3></div><div class="col-zh"><h3>与现有流水线的对比</h3></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="table-wrap">
+      <table>
+        <tr><th>Pipeline</th><th>RepoContext</th><th>Test Gen</th><th>Test Enhance</th></tr>
+        <tr><td>RepoCoder</td><td>✓</td><td>✗</td><td>✗</td></tr>
+        <tr><td>R2E</td><td>✓</td><td>✓</td><td>✗</td></tr>
+        <tr><td>CodeBenchGen</td><td>✗</td><td>✓</td><td>✓</td></tr>
+        <tr><td><strong>REPOEXEC</strong></td><td><strong>✓</strong></td><td><strong>✓</strong></td><td><strong>✓</strong></td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="col-zh">
+    <div class="note-box">
+      <strong>REPOEXEC 是唯一同时支持三项能力的流水线：</strong>从真实仓库提取上下文、自动生成测试、并增强测试覆盖率。R2E 最接近但缺少测试增强阶段，R2E 也不涉及 DIR 指标。
+    </div>
+    <p>同时提供了 <code>pydepcall</code> 工具用于依赖提取，以及 <code>BasePrompt</code> / <code>InstructPrompt</code> 两种 prompt 格式。</p>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== EXPERIMENTAL RESULTS ==================== -->
+<div class="section" id="sec-results">
+
+<div class="row heading"><div class="col-en"><h2>5. Experimental Results (Main Table)</h2></div><div class="col-zh"><h2>主实验结果</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="table-wrap">
+      <table>
+        <tr><th>Model</th><th>Full pass@1</th><th>Full pass@5</th><th>Full DIR</th><th>Med pass@1</th><th>Sm pass@1</th></tr>
+        <tr><td colspan="6" style="background:#e8f5e9;font-weight:700">Pretrained Models (BasePrompt)</td></tr>
+        <tr><td>CodeLlama-13b-Python</td><td class="good">38.65</td><td>43.24</td><td>62.26</td><td>32.96</td><td>35.66</td></tr>
+        <tr><td>CodeLlama-34b-Python</td><td><strong>40.93</strong></td><td><strong>49.54</strong></td><td>68.85</td><td>35.92</td><td>39.80</td></tr>
+        <tr><td>StarCoder</td><td>28.08</td><td>33.95</td><td>58.75</td><td>22.54</td><td>25.54</td></tr>
+        <tr><td>StarCoder2-15b</td><td>27.77</td><td>32.60</td><td>60.57</td><td>18.70</td><td>23.27</td></tr>
+        <tr><td>Mixtral-8x7B</td><td>22.82</td><td>29.14</td><td>55.90</td><td>19.38</td><td>20.54</td></tr>
+        <tr><td>Phi-2</td><td>19.04</td><td>24.56</td><td>48.22</td><td>14.54</td><td>14.82</td></tr>
+        <tr><td colspan="6" style="background:#e8f5e9;font-weight:700">Instruction-Tuned Models (BasePrompt)</td></tr>
+        <tr><td>DeepSeek-R1</td><td class="best">42.57</td><td>—</td><td>70.86</td><td>—</td><td>—</td></tr>
+        <tr><td>DeepSeek-V3</td><td class="best">42.00</td><td>—</td><td class="best">80.35</td><td>—</td><td>—</td></tr>
+        <tr><td>Llama 3.1-405B-Inst</td><td>34.86</td><td>—</td><td>78.81</td><td>—</td><td>—</td></tr>
+        <tr><td>GPT-4o</td><td>37.14</td><td>—</td><td class="best">81.43</td><td>—</td><td>—</td></tr>
+        <tr><td>GPT-4o-mini</td><td>30.29</td><td>—</td><td class="best">74.75</td><td>—</td><td>—</td></tr>
+        <tr><td>WizardCoder-13B</td><td>34.31</td><td>40.06</td><td>62.90</td><td>30.99</td><td>32.54</td></tr>
+        <tr><td>GPT-3.5</td><td>27.27</td><td>37.69</td><td>63.59</td><td>23.15</td><td>22.59</td></tr>
+        <tr><td>DeepSeek-Coder-7b-Inst</td><td>25.18</td><td>29.91</td><td>58.50</td><td>20.23</td><td>22.20</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="col-zh">
+    <div class="note-box">
+      <strong>关键观察：</strong>
+      <ul class="styled">
+        <li>Full Context 下所有模型表现最佳——完整依赖信息至关重要</li>
+        <li>DeepSeek-R1 的 pass@1 最高（42.57%），但所有模型仍低于 50%，说明 REPOEXEC 挑战性很大</li>
+        <li>GPT-4o 和 DeepSeek-V3 的 DIR 超过 80%，但在 pass@1 上反而低于 DeepSeek-R1，说明高 DIR 不保证高正确性</li>
+        <li>预训练模型 pass@k 通常更高，但 DIR 更低——功能正确 vs 依赖利用的拆解</li>
+        <li>Medium Context 表现最差——函数体被移除后反而误导模型</li>
+      </ul>
+    </div>
+    <div class="warn-box">
+      <strong>与 CodeRAG-Bench 的关联：</strong>这里的发现与 CodeRAG-Bench 一致——检索到的上下文"准确性"和模型对上下文的"利用能力"两者缺一不可。RepoExec 侧重评估后者（利用能力），而 CodeRAG-Bench 侧重评估前者（检索质量）。
+    </div>
+  </div>
+</div>
+
+<div class="row subheading"><div class="col-en"><h3>Top Performers (Closed + Open Models, Greedy Decoding)</h3></div><div class="col-zh"><h3>综合排名（闭源+开源，贪心解码）</h3></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="table-wrap">
+      <table>
+        <tr><th>Rank</th><th>Model</th><th>Size</th><th>Pass@1</th><th>DIR</th></tr>
+        <tr><td>1</td><td>DeepSeek-R1</td><td>671B</td><td class="best">42.57</td><td>70.86</td></tr>
+        <tr><td>2</td><td>DeepSeek-V3</td><td>671B</td><td class="good">42.00</td><td class="best">80.35</td></tr>
+        <tr><td>3</td><td>Llama 3.1-405B</td><td>405B</td><td>39.43</td><td>73.26</td></tr>
+        <tr><td>4</td><td>GPT-4o</td><td>—</td><td>38.00</td><td>68.15</td></tr>
+        <tr><td>5</td><td>QwQ-Preview</td><td>32B</td><td>37.43</td><td>57.07</td></tr>
+        <tr><td>6</td><td>DeepSeek-Coder-Inst</td><td>33B</td><td>35.71</td><td>67.02</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="col-zh">
+    <div class="note-box">
+      <strong>亮点：</strong>
+      <ul class="styled">
+        <li>DeepSeek 系列在仓库级代码生成上表现突出，R1（推理增强）在 pass@1 占优，V3 在 DIR 占优</li>
+        <li>32B 的 QwQ-Preview 进入前五，小模型也能有竞争力</li>
+        <li>GPT-4o-mini DIR 高达 74.75 但 pass@1 仅 30.29——"调用依赖但不正确"的典型</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== DEBUGGING & FINETUNING ==================== -->
+<div class="section" id="sec-debug">
+
+<div class="row heading"><div class="col-en"><h2>6. Multi-round Debugging</h2></div><div class="col-zh"><h2>多轮调试</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="table-wrap">
+      <table>
+        <tr><th>Round</th><th>GPT-3.5</th><th>WizardCoder</th><th>CodeLlama-13b-Py</th></tr>
+        <tr><td>0 (initial)</td><td>27.04</td><td>34.37</td><td>39.44</td></tr>
+        <tr><td>1</td><td>36.34</td><td>40.85</td><td>39.44</td></tr>
+        <tr><td>2</td><td>40.00</td><td>41.69</td><td>39.44</td></tr>
+        <tr><td>3</td><td class="best">41.97</td><td class="good">42.54</td><td class="bad">39.44</td></tr>
+      </table>
+    </div>
+    <p>GPT-3.5 gains <strong>+14.93%</strong> pass@1; WizardCoder gains <strong>+8.17%</strong>. DIR also improves >7% after 3 rounds. CodeLlama-13b-Python shows <strong>no improvement</strong> — pretrained models cannot self-debug.</p>
+  </div>
+  <div class="col-zh">
+    <div class="note-box">
+      <strong>核心发现：</strong>指令微调模型（GPT-3.5、WizardCoder）具备自修复能力，多轮调试显著提升 pass@1 和 DIR。但预训练模型（CodeLlama-13b-Python）完全无法利用调试反馈——<strong>指令微调是获得自调试能力的关键</strong>。
+    </div>
+    <p>AssertionError 是各轮中最主要的错误类型（即输出结果不正确或返回空函数体），但通过合并测试输出指引，大多数这类错误能被修复。SyntaxError 和 AttributeError 等基础错误在第一轮就能被迅速修复。</p>
+  </div>
+</div>
+
+<div class="row heading"><div class="col-en"><h2>7. Instruction Tuning with Dependency Contexts</h2></div><div class="col-zh"><h2>依赖感知的指令微调</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="table-wrap">
+      <table>
+        <tr><th>Model</th><th>Full Pass@1</th><th>Full DIR</th><th>Small Pass@1</th><th>Small DIR</th></tr>
+        <tr><td>Phi-2</td><td>19.04</td><td>48.22</td><td>14.82</td><td>44.54</td></tr>
+        <tr><td>Phi-2<sup>DepIT</sup></td><td class="good">20.20</td><td class="good">61.66</td><td class="good">20.31</td><td class="best">70.30</td></tr>
+        <tr><td>StarCoder</td><td>28.08</td><td>58.67</td><td>25.49</td><td>56.67</td></tr>
+        <tr><td>StarCoder<sup>DepIT</sup></td><td class="good">29.43</td><td class="good">69.80</td><td class="good">28.73</td><td class="best">71.48</td></tr>
+        <tr><td>StarCoder2</td><td>27.77</td><td>60.57</td><td>23.27</td><td>53.49</td></tr>
+        <tr><td>StarCoder2<sup>DepIT</sup></td><td class="good">28.45</td><td class="good">69.76</td><td class="good">27.27</td><td class="best">73.98</td></tr>
+        <tr><td>CodeLlama-13b</td><td>38.65</td><td>62.26</td><td>35.66</td><td>62.67</td></tr>
+        <tr><td>CodeLlama<sup>DepIT</sup></td><td class="good">38.85</td><td class="good">68.89</td><td class="good">36.93</td><td class="best">73.19</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="col-zh">
+    <div class="note-box">
+      <strong>微调数据集：</strong>从 1,555 个高 Star 仓库（2018+）中提取 154,818 个函数，其中 57,746 含 docstring。训练配方：50K（instruction prompt + full context）+ 80K（raw code format）+ 20K（small context），LoRA 微调 5 epochs。
+    </div>
+    <div class="warn-box">
+      <strong>惊奇发现：</strong>微调后 Small Context 的 DIR 反而超过 Full Context！例如 StarCoder2 的 Small DIR 从 53.49 → 73.98（+20%），超过了其 Full DIR（69.76）。这意味着模型学会了仅从函数签名推断依赖用法，实现更高效的代码生成。
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== KEY FINDINGS ==================== -->
+<div class="section" id="sec-findings">
+
+<div class="row heading"><div class="col-en"><h2>Key Findings</h2></div><div class="col-zh"><h2>核心发现</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <ol class="styled">
+      <li><strong>F1: Full context is best.</strong> Retaining complete dependency information yields the highest pass@1 and DIR across all models.</li>
+      <li><strong>F2: Pretrained vs. Instruction-tuned models have complementary strengths.</strong> Pretrained LLMs score higher on pass@k but reimplement dependencies. Instruction-tuned models achieve higher DIR but may produce overly complex or incorrect code.</li>
+      <li><strong>F3: Medium context is misleading.</strong> Removing function bodies (but keeping docstrings) causes models to misinterpret dependencies as few-shot examples, generating empty functions (StarCoder2: 31.8% empty).</li>
+      <li><strong>F4: Small context can be surprisingly effective.</strong> Despite minimal information, function names carry strong semantic value for code summarization, and reduced token count avoids truncation issues.</li>
+      <li><strong>F5: DIR strongly correlates with pass@1.</strong> Better dependency utilization → more correct code. The two metrics together provide a holistic evaluation.</li>
+      <li><strong>F6: Multi-round debugging works — but only for instruction-tuned models.</strong> GPT-3.5 gains +14.93% pass@1 and +7% DIR after 3 rounds. Pretrained models cannot self-debug.</li>
+      <li><strong>F7: Dependency-aware instruction tuning significantly improves DIR.</strong> All four fine-tuned models show >10% DIR improvement; Small Context DIR even surpasses Full Context DIR after tuning.</li>
+      <li><strong>F8: Context length matters less than model size and training method.</strong> Weak correlation between supported context length and performance — model family and scale are more important.</li>
+      <li><strong>F9: Test quality matters enormously.</strong> Coverage enhancement caused pass@1 to drop >5%, revealing that weak tests inflate apparent performance.</li>
+      <li><strong>F10: REPOEXEC remains challenging.</strong> Best model (DeepSeek-R1) achieves only 42.57% pass@1, highlighting the difficulty of real-world repo-level code generation.</li>
+    </ol>
+  </div>
+  <div class="col-zh">
+    <ol class="styled">
+      <li><strong>F1：完整上下文最优。</strong>保留所有依赖信息可在所有模型上获得最高 pass@1 和 DIR。</li>
+      <li><strong>F2：预训练与指令微调模型互补。</strong>预训练模型 pass@k 高但重新实现依赖；指令微调模型 DIR 高但可能过度复杂化。</li>
+      <li><strong>F3：Medium 上下文有误导性。</strong>移除函数体但保留 docstring 使模型将依赖误认为 few-shot 示例，大量生成空函数。</li>
+      <li><strong>F4：Small 上下文出人意料地有效。</strong>函数名本身携带强语义信息，且减少 token 数避免了截断问题。</li>
+      <li><strong>F5：DIR 与 pass@1 强相关。</strong>更好的依赖利用 → 更正确的代码。双指标评估更全面。</li>
+      <li><strong>F6：多轮调试仅对指令微调模型有效。</strong>GPT-3.5 三轮后 pass@1 提升 14.93%，DIR 提升 7%。预训练模型无法自修复。</li>
+      <li><strong>F7：依赖感知微调显著提升 DIR。</strong>四个模型 DIR 提升均超 10%，微调后 Small Context 的 DIR 甚至超过 Full Context。</li>
+      <li><strong>F8：上下文长度不如模型规模与训练方式重要。</strong>支持长上下文的模型与本任务表现弱相关。</li>
+      <li><strong>F9：测试质量极其重要。</strong>覆盖率增强后 pass@1 下降 >5%，弱测试会虚高表现。</li>
+      <li><strong>F10：REPOEXEC 仍具挑战性。</strong>最佳模型仅 42.57%，仓库级代码生成远未解决。</li>
+    </ol>
+  </div>
+</div>
+
+</div>
+
+<!-- ==================== PERSONAL RELEVANCE ==================== -->
+<div class="section" id="sec-relevance">
+
+<div class="row heading"><div class="col-en"><h2>Relevance to Your Research</h2></div><div class="col-zh"><h2>与你的 CodeRAG 研究的关联</h2></div></div>
+
+<div class="row">
+  <div class="col-en">
+    <div class="highlight-box">
+      <strong>RepoExec directly complements your research on CodeRAG:</strong> While CodeRAG-Bench and CodeRAG (EMNLP 2025) focus on <strong>retrieval quality</strong> (finding the right context), RepoExec focuses on <strong>generation quality</strong> (using the context correctly). This is the other half of the RAG pipeline.
+    </div>
+
+    <div class="row subheading"><div class="col-en"><h3>Actionable Ideas for Your Thesis</h3></div></div>
+    <ol class="styled">
+      <li><strong>Integrate DIR into your CodeRAG evaluation.</strong> Your retrieval experiments probably measure recall/precision of retrieved contexts. Adding DIR would let you measure how well the generator <em>uses</em> what the retriever found. This closes the loop: retrieval accuracy → utilization → functional correctness.</li>
+      <li><strong>Test multi-round debugging with your CodeRAG pipeline.</strong> The paper shows instruction-tuned models can self-refine through execution feedback. Combine this with your RAG framework: retrieve context → generate → execute tests → debug with error feedback → re-retrieve if needed.</li>
+      <li><strong>Compare Small vs. Full context in your retrieval ablations.</strong> RepoExec finds that small context (signature-only) can be surprisingly effective. Does this hold when your retriever selects subsets of dependencies? An ablation comparing full-dependency vs. signature-only retrieval results would be novel.</li>
+      <li><strong>Adopt RepoExec's test generation pipeline.</strong> If you're building your own benchmark, the LLM-based test generation + coverage enhancement approach is directly reusable and avoids the "99% of functions discarded due to no tests" problem (DevEval).</li>
+      <li><strong>Use pydepcall for dependency extraction.</strong> The released tool extracts dependencies at up to 100 levels deep. Useful for constructing dependency graphs in your RAG retrieval module.</li>
+      <li><strong>Cross-reference with FEA-Bench findings.</strong> Both benchmarks highlight the gap between pass@k and real-world code quality. FEA-Bench tests feature-level implementation; RepoExec tests function-level with dependencies. Together they provide multi-granularity evaluation.</li>
+    </ol>
+  </div>
+  <div class="col-zh">
+    <div class="highlight-box">
+      <strong>RepoExec 直接补充了你的 CodeRAG 研究：</strong>CodeRAG-Bench 和 CodeRAG (EMNLP 2025) 关注<strong>检索质量</strong>（找对上下文），RepoExec 关注<strong>生成质量</strong>（用对上下文）。这是 RAG 流水线的另一半。
+    </div>
+
+    <div class="row subheading"><div class="col-zh"><h3>可用于你毕业论文的具体思路</h3></div></div>
+    <ol class="styled">
+      <li><strong>将 DIR 整合到你的 CodeRAG 评估中。</strong>你目前的检索实验可能只测量 recall/precision。加入 DIR 可以衡量生成器对检索结果的<em>利用能力</em>，形成"检索质量→依赖利用→功能正确性"的完整评估链条。</li>
+      <li><strong>在 CodeRAG 流水线中测试多轮调试。</strong>论文证明指令微调模型能通过执行反馈自我改进。与你的 RAG 框架结合：检索上下文→生成→执行测试→错误反馈调试→必要时重新检索。</li>
+      <li><strong>在你的检索消融实验中对比 Small vs Full Context。</strong>RepoExec 发现仅保留签名的 Small Context 出人意料地有效。当你的检索器选择部分依赖时，这一现象是否成立？Full-dependency vs. signature-only 的消融将是新贡献。</li>
+      <li><strong>采用 RepoExec 的测试生成流水线。</strong>如果你需要构建自己的基准，LLM 驱动的测试生成+覆盖率增强方法可直接复用，避免 DevEval 中"99% 函数因无测试被丢弃"的问题。</li>
+      <li><strong>使用 pydepcall 提取依赖。</strong>该工具支持多达 100 层深度的依赖提取，可用于构建 RAG 检索模块的依赖图。</li>
+      <li><strong>与 FEA-Bench 交叉验证。</strong>两个基准都凸显了 pass@k 与实际代码质量的差距。FEA-Bench 测特征级实现，RepoExec 测函数级依赖使用，二者结合提供多粒度评估视角。</li>
+    </ol>
+
+    <div class="note-box">
+      <strong>论文写作建议：</strong>RepoExec 的核心贡献在于将评估从"对不对"（pass@k）拓展到"好不好"（DIR），这个思路可以直接用于你的论文 Related Work 部分，讨论仓库级代码生成评估的完整性。Section 3 的评估范式可以作为你设计自己评估框架的参考模板。
+    </div>
+  </div>
+</div>
+
+</div>
+
+</div><!-- .main -->
+
+<button class="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+function showSection(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('sec-' + id).classList.add('active');
+  el.classList.add('active');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+</body>
+</html>
